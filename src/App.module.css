@@ -1,0 +1,12 @@
+.appContainer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+}
+
+@media (max-width: 480px) {
+  .appContainer {
+    padding: 0 8px;
+  }
+}

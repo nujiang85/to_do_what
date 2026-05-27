@@ -1,0 +1,30 @@
+.stats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+  font-size: 13px;
+  color: var(--ink-light);
+  letter-spacing: 2px;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.count strong {
+  font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+  font-size: 22px;
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.divider {
+  width: 1px;
+  height: 18px;
+  background: var(--ink-faint);
+  opacity: 0.4;
+}

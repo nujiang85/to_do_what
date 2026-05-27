@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>待办 · 水墨</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap');
+
+  :root {
+    --ink: #2c2c2c;
+    --ink-light: #5a5a5a;
+    --ink-faint: #999;
+    --paper: #f5f0e8;
+    --paper-dark: #e8e0d0;
+    --accent: #8b4513;
+    --accent-light: #c47f4a;
+    --red-seal: #c04040;
+    --gold: #b8963e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Serif SC', 'SimSun', 'STSong', serif;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(180,160,120,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(160,140,100,0.08) 0%, transparent 50%),
+      linear-gradient(180deg, #f7f2e8 0%, #f0e8d8 30%, #f5efe4 60%, #ede2d0 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px 80px;
+    background-attachment: fixed;
+    position: relative;
+  }
+
+  /* 纸纹纹理覆盖层 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(139,119,90,0.015) 2px, rgba(139,119,90,0.015) 4px),
+      repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(139,119,90,0.01) 3px, rgba(139,119,90,0.01) 6px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 墨点装饰 */
+  body::after {
+    content: '';
+    position: fixed;
+    width: 120px; height: 120px;
+    top: 60px; right: 80px;
+    background: radial-gradient(ellipse at 35% 40%, transparent 20%, rgba(44,44,44,0.06) 30%, rgba(44,44,44,0.03) 60%, transparent 70%);
+    border-radius: 40% 60% 55% 45%;
+    transform: rotate(-15deg);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 520px;
+  }
+
+  /* 标题区域 */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .header h1 {
+    font-family: 'Ma Shan Zheng', 'ZCOOL XiaoWei', 'Noto Serif SC', cursive;
+    font-size: 52px;
+    color: var(--ink);
+    letter-spacing: 12px;
+    font-weight: 400;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 12px;
+  }
+
+  /* 标题下方墨线 */
+  .header h1::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 10%; right: 10%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--ink), var(--ink), transparent);
+    opacity: 0.5;
+  }
+
+  .header .subtitle {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    color: var(--ink-faint);
+    letter-spacing: 4px;
+    margin-top: 6px;
+  }
+
+  /* 统计区域 — 印章风格 */
+  .stats {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    color: var(--ink-light);
+    letter-spacing: 2px;
+  }
+
+  .stats .count {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stats .count strong {
+    font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', serif;
+    font-size: 22px;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .stats .divider {
+    width: 1px;
+    height: 18px;
+    background: var(--ink-faint);
+    opacity: 0.4;
+  }
+
+  /* 输入区域 */
+  .input-area {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .input-area input {
+    flex: 1;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(139,119,90,0.25);
+    border-radius: 2px;
+    padding: 12px 18px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    transition: all 0.3s ease;
+    letter-spacing: 1px;
+  }
+
+  .input-area input::placeholder {
+    color: var(--ink-faint);
+    letter-spacing: 2px;
+    font-style: italic;
+  }
+
+  .input-area input:focus {
+    border-color: rgba(139,119,90,0.5);
+    background: rgba(255,255,255,0.7);
+    box-shadow: 0 2px 12px rgba(139,119,90,0.08);
+  }
+
+  .btn-add {
+    width: 46px;
+    height: 46px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 2px;
+    font-size: 22px;
+    cursor: pointer;
+    font-family: 'Noto Serif SC', serif;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .btn-add:hover {
+    background: #1a1a1a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(44,44,44,0.2);
+  }
+
+  .btn-add:active {
+    transform: translateY(0);
+  }
+
+  /* 筛选标签 */
+  .filters {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+
+  .filter-btn {
+    background: none;
+    border: none;
+    padding: 6px 16px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    color: var(--ink-light);
+    cursor: pointer;
+    letter-spacing: 2px;
+    position: relative;
+    transition: color 0.2s;
+  }
+
+  .filter-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 2px; left: 20%; right: 20%;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+
+  .filter-btn.active {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .filter-btn.active::after {
+    transform: scaleX(1);
+  }
+
+  .filter-btn:hover { color: var(--ink); }
+
+  /* 任务列表 */
+  .task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .task-item {
+    background: rgba(255,255,255,0.45);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(139,119,90,0.12);
+    border-radius: 2px;
+    padding: 14px 18px 14px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.25s ease;
+    position: relative;
+    cursor: default;
+  }
+
+  .task-item:hover {
+    background: rgba(255,255,255,0.6);
+    border-color: rgba(139,119,90,0.2);
+    box-shadow: 0 2px 8px rgba(139,119,90,0.06);
+  }
+
+  /* 完成状态 */
+  .task-item.done {
+    opacity: 0.55;
+  }
+
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    text-decoration-color: var(--ink-light);
+    text-decoration-thickness: 1px;
+    color: var(--ink-faint);
+  }
+
+  /* 自定义复选框 — 墨圈 */
+  .checkbox {
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--ink-light);
+    border-radius: 50%;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .checkbox:hover {
+    border-color: var(--ink);
+    background: rgba(44,44,44,0.04);
+  }
+
+  .checkbox.checked {
+    border-color: var(--red-seal);
+  }
+
+  .checkbox.checked::after {
+    content: '✓';
+    font-size: 13px;
+    color: var(--red-seal);
+    font-weight: 700;
+  }
+
+  .task-text {
+    flex: 1;
+    font-size: 15px;
+    color: var(--ink);
+    letter-spacing: 1px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  /* 时间戳 */
+  .task-time {
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    opacity: 0.7;
+  }
+
+  /* 删除按钮 — 墨点 */
+  .btn-delete {
+    background: none;
+    border: none;
+    color: var(--ink-faint);
+    cursor: pointer;
+    font-size: 18px;
+    width: 28px; height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+    font-family: 'Noto Serif SC', serif;
+    flex-shrink: 0;
+    opacity: 0;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  .task-item:hover .btn-delete {
+    opacity: 0.5;
+  }
+
+  .btn-delete:hover {
+    opacity: 1 !important;
+    color: var(--red-seal);
+    background: rgba(192,64,64,0.08);
+  }
+
+  /* 空状态 */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-faint);
+  }
+
+  .empty-state .ink-brush {
+    font-size: 48px;
+    opacity: 0.25;
+    margin-bottom: 16px;
+    font-family: 'Ma Shan Zheng', 'ZCOOL XiaoWei', cursive;
+  }
+
+  .empty-state p {
+    font-size: 14px;
+    letter-spacing: 3px;
+    opacity: 0.5;
+  }
+
+  /* 水墨飞白入场动画 */
+  @keyframes inkIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .task-item {
+    animation: inkIn 0.35s ease-out;
+  }
+
+  /* 底部印章 */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    position: relative;
+  }
+
+  .seal {
+    display: inline-block;
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--red-seal);
+    border-radius: 2px;
+    color: var(--red-seal);
+    font-size: 12px;
+    line-height: 36px;
+    letter-spacing: 1px;
+    font-family: 'Ma Shan Zheng', 'ZCOOL XiaoWei', cursive;
+    opacity: 0.6;
+    transform: rotate(-3deg);
+  }
+
+  /* 响应式 */
+  @media (max-width: 480px) {
+    .header h1 { font-size: 38px; letter-spacing: 8px; }
+    .task-time { display: none; }
+    .btn-delete { opacity: 0.3; }
+    .app-container { padding: 0 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <header class="header">
+    <h1>待 办</h1>
+    <p class="subtitle">事 缓 则 圆</p>
+  </header>
+
+  <div class="stats">
+    <span class="count">未了 <strong id="pendingCount">0</strong></span>
+    <span class="divider"></span>
+    <span class="count">已成 <strong id="doneCount">0</strong></span>
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="taskInput" placeholder="添一事…" maxlength="120" autocomplete="off">
+    <button class="btn-add" id="btnAdd" title="添加">+</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">全部</button>
+    <button class="filter-btn" data-filter="pending">未了</button>
+    <button class="filter-btn" data-filter="done">已成</button>
+  </div>
+
+  <ul class="task-list" id="taskList"></ul>
+
+  <div class="footer">
+    <span class="seal">墨</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'ink_todos';
+
+  const taskInput = document.getElementById('taskInput');
+  const btnAdd = document.getElementById('btnAdd');
+  const taskList = document.getElementById('taskList');
+  const pendingCount = document.getElementById('pendingCount');
+  const doneCount = document.getElementById('doneCount');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+
+  let currentFilter = 'all';
+  let todos = [];
+
+  // 从 localStorage 加载
+  function loadTodos() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      todos = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      todos = [];
+    }
+  }
+
+  function saveTodos() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    const pad = n => String(n).padStart(2, '0');
+    return pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function render() {
+    const filtered = todos.filter(t => {
+      if (currentFilter === 'pending') return !t.done;
+      if (currentFilter === 'done') return t.done;
+      return true;
+    });
+
+    // 排序：未完成在上，按时间倒序；已完成在下，按完成时间倒序
+    filtered.sort((a, b) => {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      const refA = a.done ? (a.doneAt || a.createdAt) : a.createdAt;
+      const refB = b.done ? (b.doneAt || b.createdAt) : b.createdAt;
+      return refB - refA;
+    });
+
+    if (filtered.length === 0) {
+      const msgs = {
+        all:     { char: '無', text: '无事一身轻' },
+        pending: { char: '淨', text: '诸事已了' },
+        done:    { char: '空', text: '尚无成事' }
+      };
+      const m = msgs[currentFilter];
+      taskList.innerHTML = `<li class="empty-state">
+        <div class="ink-brush">${m.char}</div>
+        <p>${m.text}</p>
+      </li>`;
+    } else {
+      taskList.innerHTML = filtered.map(t => `
+        <li class="task-item ${t.done ? 'done' : ''}" data-id="${t.id}">
+          <span class="checkbox ${t.done ? 'checked' : ''}"></span>
+          <span class="task-text">${escapeHtml(t.text)}</span>
+          <span class="task-time">${formatTime(t.createdAt)}</span>
+          <button class="btn-delete" title="删除">×</button>
+        </li>
+      `).join('');
+    }
+
+    // 绑定事件
+    taskList.querySelectorAll('.task-item').forEach(item => {
+      const id = item.dataset.id;
+      const todo = todos.find(t => t.id === id);
+      if (!todo) return;
+
+      item.querySelector('.checkbox').addEventListener('click', () => toggleTodo(id));
+      item.querySelector('.btn-delete').addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteTodo(id);
+      });
+    });
+
+    updateStats();
+  }
+
+  function escapeHtml(str) {
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+    return str.replace(/[&<>"]/g, c => map[c]);
+  }
+
+  function updateStats() {
+    const pending = todos.filter(t => !t.done).length;
+    const done = todos.filter(t => t.done).length;
+    pendingCount.textContent = pending;
+    doneCount.textContent = done;
+  }
+
+  function addTodo() {
+    const text = taskInput.value.trim();
+    if (!text) return;
+
+    todos.unshift({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      text,
+      done: false,
+      createdAt: Date.now(),
+      doneAt: null
+    });
+
+    saveTodos();
+    taskInput.value = '';
+    taskInput.focus();
+    render();
+  }
+
+  function toggleTodo(id) {
+    const todo = todos.find(t => t.id === id);
+    if (!todo) return;
+    todo.done = !todo.done;
+    todo.doneAt = todo.done ? Date.now() : null;
+    saveTodos();
+    render();
+  }
+
+  function deleteTodo(id) {
+    todos = todos.filter(t => t.id !== id);
+    saveTodos();
+    render();
+  }
+
+  // 事件绑定
+  btnAdd.addEventListener('click', addTodo);
+  taskInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTodo();
+  });
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  // 初始化
+  loadTodos();
+  render();
+  taskInput.focus();
+})();
+</script>
+
+</body>
+</html>

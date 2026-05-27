@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npm list -g claude 2>$null)",
+      "PowerShell(npm list -g @anthropic-ai/claude-code 2>$null)",
+      "PowerShell(Get-Command claude -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-Command node -ErrorAction SilentlyContinue; Get-Command npx -ErrorAction SilentlyContinue; Test-Path \"$env:APPDATA\\\\npm\\\\claude.cmd\"; Test-Path \"$env:LOCALAPPDATA\\\\Programs\\\\claude\"; Test-Path \"C:\\\\Program Files\\\\claude\")",
+      "PowerShell($env:Path = [System.Environment]::GetEnvironmentVariable\\(\"Path\",\"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"Path\",\"User\"\\); New-Item -ItemType Directory -Force \"D:\\\\npm-global\" 2>$null; npm install -g @anthropic-ai/claude-code 2>&1)",
+      "PowerShell($env:Path = [System.Environment]::GetEnvironmentVariable\\(\"Path\",\"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"Path\",\"User\"\\); npm config get prefix; Get-ChildItem \"D:\\\\npm-global\" -Recurse -Depth 2)",
+      "PowerShell($env:Path = [System.Environment]::GetEnvironmentVariable\\(\"Path\",\"Machine\"\\) + \";\" + [System.Environment]::GetEnvironmentVariable\\(\"Path\",\"User\"\\); & \"D:\\\\npm-global\\\\claude.cmd\" --version)"
+    ]
+  }
+}

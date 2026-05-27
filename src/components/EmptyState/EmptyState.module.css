@@ -1,0 +1,18 @@
+.emptyState {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-faint);
+}
+
+.inkBrush {
+  font-size: 48px;
+  opacity: 0.25;
+  margin-bottom: 16px;
+  font-family: 'Ma Shan Zheng', 'ZCOOL XiaoWei', cursive;
+}
+
+.emptyState p {
+  font-size: 14px;
+  letter-spacing: 3px;
+  opacity: 0.5;
+}
